@@ -1,35 +1,45 @@
 package com.gigfinder.config;
 
+import com.gigfinder.security.JwtAuthenticationFilter;
+import com.gigfinder.service.UserDetailsServiceImpl;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.config.Customizer;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
-@EnableMethodSecurity(jsr250Enabled = true)  // Enables @RolesAllowed annotations
+@EnableMethodSecurity(jsr250Enabled = true)
 public class SecurityConfig {
+
+    @Autowired
+    private JwtAuthenticationFilter jwtAuthenticationFilter;
+
+    @Autowired
+    private UserDetailsServiceImpl userDetailsService;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-          .csrf(csrf -> csrf.disable())  // Disable CSRF for APIs; consider enabling later
+          .csrf(csrf -> csrf.disable())
+          .userDetailsService(userDetailsService) // ➤ this tells Spring to use your UserDetailsService
           .authorizeHttpRequests(auth -> auth
-              // Allow unauthenticated access to authentication endpoints and categories
-              .requestMatchers("/api/auth/**", "/api/categories/**", "/error", "/actuator/**").permitAll()
-              
-              // Temporarily allow public access to workers API for testing (remove permitAll and enable below for production)
-              .requestMatchers("/api/workers/**").permitAll()  // <-- Changed here for temporary testing
-              // .requestMatchers("/api/workers/**").hasRole("WORKER")  // <-- Use this in production
-      
-              // Protect jobs API: only authenticated CLIENT or WORKER roles
-              .requestMatchers("/api/jobs/**").hasAnyRole("CLIENT", "WORKER")
-              
-              // All other requests require authentication
-              .anyRequest().authenticated()
+              .requestMatchers("/api/auth/**","/api/categories/**").permitAll()
+              .requestMatchers(HttpMethod.GET, "/api/jobs/**").permitAll()
+              .requestMatchers(HttpMethod.POST, "/api/jobs").authenticated()
+              .requestMatchers(HttpMethod.PUT, "/api/jobs/*/accept").authenticated()
+              .requestMatchers(HttpMethod.PUT, "/api/jobs/*/complete").authenticated()
+                                        .requestMatchers(HttpMethod.POST, "/api/jobs/*/rating").authenticated()
+                          .requestMatchers(HttpMethod.POST, "/api/jobs/reports").authenticated()
+                          .requestMatchers(HttpMethod.GET, "/api/notifications/**").authenticated()
+                          .requestMatchers(HttpMethod.PUT, "/api/notifications/**").authenticated()
+                          .requestMatchers(HttpMethod.GET, "/api/jobs/ratings").authenticated()
+                          .anyRequest().authenticated()
           )
-          .httpBasic(Customizer.withDefaults());  // Basic auth for quick testing; replace with JWT filter later
+          .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }

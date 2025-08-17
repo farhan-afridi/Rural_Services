@@ -1,3 +1,4 @@
+C:\minor_project\gigfinder-backend-starter\src\main\java\com\gigfinder\config\PasswordConfig.java
 C:\minor_project\gigfinder-backend-starter\src\main\java\com\gigfinder\config\SecurityConfig.java
 C:\minor_project\gigfinder-backend-starter\src\main\java\com\gigfinder\controller\AuthController.java
 C:\minor_project\gigfinder-backend-starter\src\main\java\com\gigfinder\controller\CategoryController.java
@@ -27,9 +28,13 @@ C:\minor_project\gigfinder-backend-starter\src\main\java\com\gigfinder\model\Use
 C:\minor_project\gigfinder-backend-starter\src\main\java\com\gigfinder\model\WorkerProfile.java
 C:\minor_project\gigfinder-backend-starter\src\main\java\com\gigfinder\repository\CategoryRepository.java
 C:\minor_project\gigfinder-backend-starter\src\main\java\com\gigfinder\repository\ClientProfileRepository.java
+C:\minor_project\gigfinder-backend-starter\src\main\java\com\gigfinder\repository\JobAssignmentRepository.java
 C:\minor_project\gigfinder-backend-starter\src\main\java\com\gigfinder\repository\JobRepository.java
 C:\minor_project\gigfinder-backend-starter\src\main\java\com\gigfinder\repository\SubCategoryRepository.java
 C:\minor_project\gigfinder-backend-starter\src\main\java\com\gigfinder\repository\UserRepository.java
 C:\minor_project\gigfinder-backend-starter\src\main\java\com\gigfinder\repository\WorkerProfileRepository.java
+C:\minor_project\gigfinder-backend-starter\src\main\java\com\gigfinder\security\JwtAuthenticationFilter.java
 C:\minor_project\gigfinder-backend-starter\src\main\java\com\gigfinder\service\JobService.java
+C:\minor_project\gigfinder-backend-starter\src\main\java\com\gigfinder\service\UserDetailsServiceImpl.java
 C:\minor_project\gigfinder-backend-starter\src\main\java\com\gigfinder\util\JwtUtil.java
+C:\minor_project\gigfinder-backend-starter\src\main\java\com\gigfinder\util\SecurityUtil.java

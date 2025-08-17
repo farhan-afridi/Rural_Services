@@ -1,5 +1,6 @@
 com\gigfinder\repository\SubCategoryRepository.class
 com\gigfinder\model\SubCategory$SubCategoryBuilder.class
+com\gigfinder\repository\JobAssignmentRepository.class
 com\gigfinder\dto\RegisterDTO.class
 com\gigfinder\model\JobAssignment$JobAssignmentBuilder.class
 com\gigfinder\util\JwtUtil.class
@@ -7,9 +8,11 @@ com\gigfinder\repository\JobRepository.class
 com\gigfinder\model\enums\ReportStatus.class
 com\gigfinder\model\Category$CategoryBuilder.class
 com\gigfinder\model\User.class
+com\gigfinder\util\SecurityUtil.class
 com\gigfinder\controller\AuthController.class
 com\gigfinder\model\Job$JobBuilder.class
 com\gigfinder\model\enums\AssignmentStatus.class
+com\gigfinder\security\JwtAuthenticationFilter.class
 com\gigfinder\repository\ClientProfileRepository.class
 com\gigfinder\model\Report.class
 com\gigfinder\model\JobAssignment.class
@@ -36,9 +39,12 @@ com\gigfinder\dto\JobResponseDTO.class
 com\gigfinder\model\User$UserBuilder.class
 com\gigfinder\repository\WorkerProfileRepository.class
 com\gigfinder\model\Notification$NotificationBuilder.class
+com\gigfinder\service\UserDetailsServiceImpl.class
 com\gigfinder\model\Notification.class
 com\gigfinder\model\enums\Role.class
+com\gigfinder\config\PasswordConfig.class
 com\gigfinder\dto\JobResponseDTO$JobResponseDTOBuilder.class
+com\gigfinder\controller\WorkerController.class
 com\gigfinder\model\Report$ReportBuilder.class
 com\gigfinder\model\ClientProfile$ClientProfileBuilder.class
 com\gigfinder\model\enums\VerificationStatus.class
