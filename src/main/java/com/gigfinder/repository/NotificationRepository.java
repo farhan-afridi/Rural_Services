@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -16,13 +17,20 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
     List<Notification> findByUserAndReadStatusOrderByCreatedAtDesc(User user, Boolean readStatus);
     
     @Modifying
+    @Transactional
     @Query("UPDATE Notification n SET n.readStatus = true WHERE n.user = :user AND n.id = :notificationId")
-    void markAsRead(@Param("user") User user, @Param("notificationId") Long notificationId);
+    int markAsRead(@Param("user") User user, @Param("notificationId") Long notificationId);
     
     @Modifying
+    @Transactional
     @Query("UPDATE Notification n SET n.readStatus = true WHERE n.user = :user")
-    void markAllAsRead(@Param("user") User user);
+    int markAllAsRead(@Param("user") User user);
     
     Long countByUserAndReadStatus(User user, Boolean readStatus);
 }
+
+
+
+
+
 

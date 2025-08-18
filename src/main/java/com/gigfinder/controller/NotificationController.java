@@ -77,13 +77,17 @@ public class NotificationController {
             User user = userRepository.findByEmail(username)
                     .orElseThrow(() -> new RuntimeException("User not found"));
 
-            notificationRepository.markAsRead(user, id);
-
-            return ResponseEntity.ok(Map.of("message", "Notification marked as read"));
+            int updatedRows = notificationRepository.markAsRead(user, id);
+            
+            if (updatedRows > 0) {
+                return ResponseEntity.ok(Map.of("message", "Notification marked as read"));
+            } else {
+                return ResponseEntity.status(404).body(Map.of("message", "Notification not found or already read"));
+            }
         } catch (Exception e) {
             System.err.println("Error marking notification as read: " + e.getMessage());
             e.printStackTrace();
-            return ResponseEntity.badRequest().body(null);
+            return ResponseEntity.badRequest().body(Map.of("error", "Error marking notification as read: " + e.getMessage()));
         }
     }
 
@@ -98,13 +102,13 @@ public class NotificationController {
             User user = userRepository.findByEmail(username)
                     .orElseThrow(() -> new RuntimeException("User not found"));
 
-            notificationRepository.markAllAsRead(user);
+            int updatedRows = notificationRepository.markAllAsRead(user);
 
-            return ResponseEntity.ok(Map.of("message", "All notifications marked as read"));
+            return ResponseEntity.ok(Map.of("message", "All notifications marked as read", "updatedCount", updatedRows));
         } catch (Exception e) {
             System.err.println("Error marking all notifications as read: " + e.getMessage());
             e.printStackTrace();
-            return ResponseEntity.badRequest().body(null);
+            return ResponseEntity.badRequest().body(Map.of("error", "Error marking all notifications as read: " + e.getMessage()));
         }
     }
 
@@ -129,4 +133,9 @@ public class NotificationController {
         }
     }
 }
+
+
+
+
+
 

@@ -14,9 +14,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.time.OffsetDateTime;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import jakarta.persistence.criteria.Join;
 
 @Service
 public class JobService {
@@ -85,7 +92,6 @@ public class JobService {
                 .address(request.getAddress())
                 .status(JobStatus.OPEN)
                 .client(clientProfile)
-                .createdAt(OffsetDateTime.now())
                 .build();
 
         Job savedJob = jobRepository.save(job);
@@ -136,7 +142,7 @@ public class JobService {
                 .job(job)
                 .worker(workerProfile)
                 .status(AssignmentStatus.ASSIGNED)
-                .assignedAt(OffsetDateTime.now())
+                .assignedAt(LocalDateTime.now())
                 .build();
 
         jobAssignmentRepository.save(assignment);
@@ -147,7 +153,7 @@ public class JobService {
                 .title("Job Assigned")
                 .message("You have been assigned to: " + job.getTitle())
                 .readStatus(false)
-                .createdAt(OffsetDateTime.now())
+                .createdAt(LocalDateTime.now())
                 .build();
 
         // Save notification for worker
@@ -159,7 +165,7 @@ public class JobService {
                 .title("Job Accepted")
                 .message("Your job '" + job.getTitle() + "' has been accepted by " + workerProfile.getUser().getName())
                 .readStatus(false)
-                .createdAt(OffsetDateTime.now())
+                .createdAt(LocalDateTime.now())
                 .build();
 
         // Save notification for client
@@ -204,7 +210,7 @@ public class JobService {
 
         // 5️⃣ Update job assignment status
         assignment.setStatus(AssignmentStatus.COMPLETED);
-        assignment.setCompletedAt(OffsetDateTime.now());
+        assignment.setCompletedAt(LocalDateTime.now());
         jobAssignmentRepository.save(assignment);
 
         // 6️⃣ Create notification for client
@@ -213,7 +219,7 @@ public class JobService {
                 .title("Job Completed")
                 .message("Your job '" + job.getTitle() + "' has been completed by " + workerProfile.getUser().getName())
                 .readStatus(false)
-                .createdAt(OffsetDateTime.now())
+                .createdAt(LocalDateTime.now())
                 .build();
 
         // Save notification for client
@@ -265,7 +271,7 @@ public class JobService {
                 .reviewee(worker.getUser())  // The worker being rated
                 .score(ratingDTO.getRating())
                 .comment(ratingDTO.getComment())
-                .createdAt(OffsetDateTime.now())
+                .createdAt(LocalDateTime.now())
                 .build();
 
         // Save rating
@@ -305,7 +311,7 @@ public class JobService {
                 .reported(reportedUser)
                 .reason(reportDTO.getReason())
                 .status(com.gigfinder.model.enums.ReportStatus.OPEN)
-                .createdAt(OffsetDateTime.now())
+                .createdAt(LocalDateTime.now())
                 .build();
 
         // Save report
@@ -333,10 +339,48 @@ public class JobService {
             throw new RuntimeException("Error fetching rating history: " + e.getMessage());
         }
     }
+
+    public List<JobResponseDTO> searchJobs(String location, String category, Double minPrice, Double maxPrice, String status, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
+        
+        Specification<Job> spec = Specification.where(null);
+        
+        if (location != null && !location.trim().isEmpty()) {
+            spec = spec.and((root, query, cb) -> 
+                cb.like(cb.lower(root.get("address")), "%" + location.toLowerCase() + "%"));
+        }
+        
+        if (category != null && !category.trim().isEmpty()) {
+            spec = spec.and((root, query, cb) -> {
+                Join<Job, Category> categoryJoin = root.join("category");
+                return cb.equal(categoryJoin.get("name"), category);
+            });
+        }
+        
+        if (minPrice != null) {
+            spec = spec.and((root, query, cb) -> 
+                cb.greaterThanOrEqualTo(root.get("budget"), minPrice));
+        }
+        
+        if (maxPrice != null) {
+            spec = spec.and((root, query, cb) -> 
+                cb.lessThanOrEqualTo(root.get("budget"), maxPrice));
+        }
+        
+        if (status != null && !status.trim().isEmpty()) {
+            spec = spec.and((root, query, cb) -> 
+                cb.equal(root.get("status"), JobStatus.valueOf(status.toUpperCase())));
+        }
+        
+        Page<Job> jobPage = jobRepository.findAll(spec, pageable);
+        return jobPage.getContent().stream()
+                .map(this::convertToResponseDTO)
+                .collect(Collectors.toList());
+    }
     
     private BigDecimal calculateNewAverage(WorkerProfile worker, Integer newRating) {
         // Get current average and count
-        Double currentAvg = ratingRepository.getAverageRatingByReviewee(worker.getUser());
+        BigDecimal currentAvg = ratingRepository.getAverageRatingByReviewee(worker.getUser());
         Long currentCount = ratingRepository.getRatingCountByReviewee(worker.getUser());
         
         if (currentAvg == null) {
@@ -345,8 +389,11 @@ public class JobService {
         }
         
         // Calculate new average: (current_avg * current_count + new_rating) / (current_count + 1)
-        double newAvg = (currentAvg * currentCount + newRating) / (currentCount + 1);
-        return BigDecimal.valueOf(newAvg).setScale(2, BigDecimal.ROUND_HALF_UP);
+        BigDecimal totalSum = currentAvg.multiply(BigDecimal.valueOf(currentCount))
+                .add(BigDecimal.valueOf(newRating));
+        BigDecimal newCount = BigDecimal.valueOf(currentCount + 1);
+        
+        return totalSum.divide(newCount, 2, BigDecimal.ROUND_HALF_UP);
     }
     
     private RatingResponseDTO convertToRatingResponseDTO(Rating rating) {

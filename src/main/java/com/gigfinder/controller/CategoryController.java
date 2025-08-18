@@ -11,7 +11,7 @@ import com.gigfinder.repository.ClientProfileRepository;  // Add this
 import com.gigfinder.repository.UserRepository;           // Add this
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
-import java.time.OffsetDateTime;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
@@ -49,7 +49,6 @@ public class CategoryController {
             .phone("9999999999")
             .email("test@example.com")
             .role(Role.CLIENT)
-            .createdAt(OffsetDateTime.now())
             .build();
         
         User savedUser = userRepository.save(testUser);
@@ -58,7 +57,6 @@ public class CategoryController {
         ClientProfile testClient = ClientProfile.builder()
             .user(savedUser)
             .address("123 Test Street, Mumbai")
-            // .createdAt(OffsetDateTime.now())  ← REMOVED this line
             .build();
         
         return clientProfileRepository.save(testClient);

@@ -3,7 +3,9 @@ package com.gigfinder.model;
 import com.gigfinder.model.enums.AssignmentStatus;
 import jakarta.persistence.*;
 import lombok.*;
-import java.time.OffsetDateTime;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+import java.time.LocalDateTime;
 
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 @Entity @Table(name = "job_assignments", uniqueConstraints = @UniqueConstraint(columnNames = {"job_id"}))
@@ -26,13 +28,13 @@ public class JobAssignment {
     @Builder.Default
     private AssignmentStatus status = AssignmentStatus.ASSIGNED;
 
-    @Column(name = "assigned_at")
-    @Builder.Default
-    private OffsetDateTime assignedAt = OffsetDateTime.now();
+    @CreationTimestamp
+    @Column(name = "assigned_at", updatable = false)
+    private LocalDateTime assignedAt;
 
     @Column(name = "started_at")
-    private OffsetDateTime startedAt;
+    private LocalDateTime startedAt;
 
     @Column(name = "completed_at")
-    private OffsetDateTime completedAt;
+    private LocalDateTime completedAt;
 }

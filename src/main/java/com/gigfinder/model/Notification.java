@@ -2,7 +2,9 @@ package com.gigfinder.model;
 
 import jakarta.persistence.*;
 import lombok.*;
-import java.time.OffsetDateTime;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+import java.time.LocalDateTime;
 
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 @Entity @Table(name = "notifications")
@@ -21,9 +23,9 @@ public class Notification {
     @Column(columnDefinition = "text")
     private String message;
 
-    @Column(name = "created_at")
-    @Builder.Default
-    private OffsetDateTime createdAt = OffsetDateTime.now();
+    @CreationTimestamp
+    @Column(name = "created_at", updatable = false)
+    private LocalDateTime createdAt;
 
     @Column(name = "read_status")
     @Builder.Default

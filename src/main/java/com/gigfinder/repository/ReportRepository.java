@@ -16,3 +16,8 @@ public interface ReportRepository extends JpaRepository<Report, Long> {
     List<Report> findByReporterAndReported(User reporter, User reported);
 }
 
+
+
+
+
+

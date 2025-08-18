@@ -4,5 +4,5 @@ public enum VerificationStatus {
     PENDING,
     APPROVED,
     REJECTED,
-    UNDER_REVIEW
+    SUSPENDED
 }

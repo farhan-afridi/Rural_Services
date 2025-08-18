@@ -22,3 +22,8 @@ public interface JobAssignmentRepository extends JpaRepository<JobAssignment, Lo
 }
 
 
+
+
+
+
+

@@ -9,7 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.OffsetDateTime;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -40,12 +40,6 @@ public class WorkerController {
             }
             if (profile.getVerificationStatus() == null) {
                 profile.setVerificationStatus(com.gigfinder.model.enums.VerificationStatus.PENDING);
-            }
-
-            if (profile.getCreatedAt() == null) {
-                profile.setCreatedAt(OffsetDateTime.now());
-            } else {
-                profile.setUpdatedAt(OffsetDateTime.now());
             }
 
             WorkerProfile savedProfile = workerProfileRepository.save(profile);

@@ -3,8 +3,10 @@ package com.gigfinder.model;
 import com.gigfinder.model.enums.JobStatus;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 import java.math.BigDecimal;
-import java.time.OffsetDateTime;
+import java.time.LocalDateTime;
 
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 @Entity @Table(name = "jobs", indexes = {
@@ -50,12 +52,13 @@ public class Job {
     private String address;
 
     @Column(name = "scheduled_at")
-    private OffsetDateTime scheduledAt;
+    private LocalDateTime scheduledAt;
 
-    @Column(name = "created_at")
-    @Builder.Default
-    private OffsetDateTime createdAt = OffsetDateTime.now();
+    @CreationTimestamp
+    @Column(name = "created_at", updatable = false)
+    private LocalDateTime createdAt;
 
+    @UpdateTimestamp
     @Column(name = "updated_at")
-    private OffsetDateTime updatedAt;
+    private LocalDateTime updatedAt;
 }

@@ -5,7 +5,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.OffsetDateTime;
+import java.time.LocalDateTime;
 
 @Data
 @Builder
@@ -18,6 +18,11 @@ public class RatingResponseDTO {
     private String revieweeName;
     private Integer score;
     private String comment;
-    private OffsetDateTime createdAt;
+    private LocalDateTime createdAt;
 }
+
+
+
+
+
 

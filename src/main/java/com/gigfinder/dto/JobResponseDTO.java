@@ -5,7 +5,7 @@ import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import java.math.BigDecimal;
-import java.time.OffsetDateTime;
+import java.time.LocalDateTime;
 
 @Data
 @NoArgsConstructor
@@ -20,6 +20,6 @@ public class JobResponseDTO {
     private BigDecimal budget;
     private String address;
     private String status;
-    private OffsetDateTime createdAt;
-    private OffsetDateTime scheduledAt;
+    private LocalDateTime createdAt;
+    private LocalDateTime scheduledAt;
 }

@@ -1,31 +1,30 @@
 package com.gigfinder.controller;
 
-import com.gigfinder.dto.RegisterDTO;
 import com.gigfinder.dto.LoginDTO;
-import com.gigfinder.model.User;
+import com.gigfinder.dto.RegisterDTO;
 import com.gigfinder.model.ClientProfile;
+import com.gigfinder.model.User;
 import com.gigfinder.model.WorkerProfile;
 import com.gigfinder.model.enums.Role;
-import com.gigfinder.repository.UserRepository;
 import com.gigfinder.repository.ClientProfileRepository;
+import com.gigfinder.repository.UserRepository;
 import com.gigfinder.repository.WorkerProfileRepository;
 import com.gigfinder.util.JwtUtil;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import jakarta.validation.Valid;
-import java.time.OffsetDateTime;
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/auth")
-@Validated
+@CrossOrigin(origins = "*")
 public class AuthController {
 
     @Autowired
@@ -61,7 +60,6 @@ public class AuthController {
                     .phone(dto.getPhone())
                     .passwordHash(passwordEncoder.encode(dto.getPassword()))
                     .role(dto.getRole())  // Use the role from DTO
-                    .createdAt(OffsetDateTime.now())
                     .build();
 
             User savedUser = userRepository.save(user);
@@ -80,7 +78,6 @@ public class AuthController {
                         .skills("")  // can be updated later
                         .radiusKm(5)
                         .verificationStatus(com.gigfinder.model.enums.VerificationStatus.PENDING)
-                        .createdAt(OffsetDateTime.now())
                         .build();
                 workerProfileRepository.save(workerProfile);
             }

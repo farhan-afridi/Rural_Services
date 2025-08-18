@@ -29,6 +29,8 @@ public class SecurityConfig {
           .authorizeHttpRequests(auth -> auth
               .requestMatchers("/api/auth/**","/api/categories/**").permitAll()
               .requestMatchers(HttpMethod.GET, "/api/jobs/**").permitAll()
+              .requestMatchers(HttpMethod.GET, "/api/jobs").authenticated()
+              .requestMatchers(HttpMethod.GET, "/api/jobs/search").authenticated()
               .requestMatchers(HttpMethod.POST, "/api/jobs").authenticated()
               .requestMatchers(HttpMethod.PUT, "/api/jobs/*/accept").authenticated()
               .requestMatchers(HttpMethod.PUT, "/api/jobs/*/complete").authenticated()
@@ -37,6 +39,29 @@ public class SecurityConfig {
                           .requestMatchers(HttpMethod.GET, "/api/notifications/**").authenticated()
                           .requestMatchers(HttpMethod.PUT, "/api/notifications/**").authenticated()
                           .requestMatchers(HttpMethod.GET, "/api/jobs/ratings").authenticated()
+                          .requestMatchers(HttpMethod.POST, "/api/payments").authenticated()
+                          .requestMatchers(HttpMethod.PUT, "/api/payments/**").authenticated()
+                          .requestMatchers(HttpMethod.GET, "/api/payments/**").authenticated()
+                          // Scheduling endpoints
+                          .requestMatchers(HttpMethod.POST, "/api/scheduling/**").authenticated()
+                          .requestMatchers(HttpMethod.PUT, "/api/scheduling/**").authenticated()
+                          .requestMatchers(HttpMethod.GET, "/api/scheduling/**").authenticated()
+                          // Messaging endpoints
+                          .requestMatchers(HttpMethod.POST, "/api/messages").authenticated()
+                          .requestMatchers(HttpMethod.PUT, "/api/messages/**").authenticated()
+                          .requestMatchers(HttpMethod.GET, "/api/messages/**").authenticated()
+                          // Address management endpoints
+                          .requestMatchers(HttpMethod.POST, "/api/addresses").authenticated()
+                          .requestMatchers(HttpMethod.PUT, "/api/addresses/**").authenticated()
+                          .requestMatchers(HttpMethod.GET, "/api/addresses/**").authenticated()
+                          .requestMatchers(HttpMethod.DELETE, "/api/addresses/**").authenticated()
+                          // Service package endpoints
+                          .requestMatchers(HttpMethod.POST, "/api/service-packages").authenticated()
+                          .requestMatchers(HttpMethod.PUT, "/api/service-packages/**").authenticated()
+                          .requestMatchers(HttpMethod.GET, "/api/service-packages/**").authenticated()
+                          .requestMatchers(HttpMethod.DELETE, "/api/service-packages/**").authenticated()
+                          // Admin endpoints (restricted to admin users)
+                          .requestMatchers("/api/admin/**").hasRole("ADMIN")
                           .anyRequest().authenticated()
           )
           .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
